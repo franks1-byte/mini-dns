@@ -5,10 +5,15 @@ servers, without asking your router or 8.8.8.8. It is also a DNS server for your
 
 ```console
 $ python -m minidns lookup www.wikipedia.org --trace
-```
+. server 192.112.36.4 [31 ms]: ask the servers of org. (v0n1.pir-ns.org., v0n0.pir-ns.org., ...)
+org. server 199.19.53.1 [67 ms]: ask the servers of wikipedia.org. (ns0.wikimedia.org., ns2.wikimedia.org., ...)
+wikipedia.org. server 208.80.153.231 [37 ms]: CNAME dyna.wikimedia.org.
+org. server 199.19.56.1 [67 ms]: ask the servers of wikimedia.org. (ns2.wikimedia.org., ns1.wikimedia.org., ...)
+wikimedia.org. server 208.80.154.238 [2 ms]: A 208.80.154.224
 
-`--trace` prints each step: a root server names the servers of `org`, those name the servers of `wikipedia.org`,
-and those have the answer.
+www.wikipedia.org.      86400   IN      CNAME   dyna.wikimedia.org.
+dyna.wikimedia.org.     180     IN      A       208.80.154.224
+```
 
 ## Run a server
 

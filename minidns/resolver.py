@@ -5,6 +5,7 @@ import random
 import secrets
 import struct
 import time
+from dataclasses import replace
 
 from . import DnsError
 from .cache import Cache
@@ -13,11 +14,14 @@ from .message import (
     AAAA,
     CNAME,
     IN,
+    MX,
     NOERROR,
     NS,
     NXDOMAIN,
+    PTR,
     RD,
     SOA,
+    SRV,
     TC,
     A,
     Message,
@@ -61,6 +65,23 @@ def mix_case(name):
                       for byte in label) for label in name)
 
 
+def tidy(record):
+    """Undo mix_case(). Servers copy the odd letters into their answers, and case has no meaning in names anyway."""
+    data = record.data
+    if record.type in (NS, CNAME, PTR, MX, SRV):
+        skip = {MX: 2, SRV: 6}.get(record.type, 0)
+        data = data[:skip] + data[skip:].lower()  # the lengths in between are below 64, so no letters
+    elif record.type == SOA:
+        data = data[:-20].lower() + data[-20:]
+    return replace(record, name=Name(label.lower() for label in record.name), data=data)
+
+
+def cleaned(reply):
+    for section in (reply.answers, reply.authority, reply.extra):
+        section[:] = map(tidy, section)
+    return reply
+
+
 async def query(server, name, kind, port=53, timeout=2.0, recurse=False, tcp=False):
     """Ask one server one question. Moves to TCP when the answer does not fit in a UDP packet."""
     sent = mix_case(name)
@@ -85,7 +106,7 @@ async def query(server, name, kind, port=53, timeout=2.0, recurse=False, tcp=Fal
                 finally:
                     transport.close()
                 if not reply.flags & TC:
-                    return reply
+                    return cleaned(reply)
             reader, writer = await asyncio.open_connection(server, port)
             try:
                 packet = encode(ask)
@@ -100,7 +121,7 @@ async def query(server, name, kind, port=53, timeout=2.0, recurse=False, tcp=Fal
         raise DnsError(f"{server}: {error}") from error
     if not fits(reply):
         raise DnsError(f"{server} answered another question")
-    return reply
+    return cleaned(reply)
 
 
 class Resolver:

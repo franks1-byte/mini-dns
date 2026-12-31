@@ -275,6 +275,8 @@ class SmallInternet(unittest.IsolatedAsyncioTestCase):
 
     async def test_alias_into_a_zone_whose_server_must_be_looked_up_first(self):
         self.assertEqual(await self.find("img.shop.test"), (0, ["www.away.test.", "10.0.0.2"]))
+        _, records = await self.resolver.resolve(name("img.shop.test"), A)
+        self.assertEqual(shown(records)[0].split()[0], "img.shop.test.", "the mixed case is not shown")
 
     async def test_answer_too_big_for_udp(self):
         code, records = await self.find("big.shop.test")
