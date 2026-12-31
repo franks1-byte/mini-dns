@@ -1,0 +1,24 @@
+; A small network. Try it:  python -m minidns serve --listen 127.0.0.1:5353 --zone sample/campus.test.zone
+$TTL 1h
+@           SOA   ns1 admin (
+                    2026123101 ; serial
+                    4h         ; refresh
+                    15m        ; retry
+                    2w         ; expire
+                    5m )       ; how long "does not exist" may be remembered
+            NS    ns1
+            NS    ns2
+            MX    10 mail
+            TXT   "v=spf1 mx -all"
+ns1         A     10.0.0.2
+ns2         A     10.0.0.3
+mail        A     10.0.0.10
+            AAAA  fd00::10
+library     A     10.0.1.20
+portal      CNAME library
+*.lab  10m  A     10.0.2.1          ; any name ending in .lab.campus.test
+pc7.lab     A     10.0.2.7          ; except this one
+_ldap._tcp  SRV   0 5 389 ns1
+; The dormitory runs its own servers.
+dorm        NS    ns.dorm
+ns.dorm     A     10.0.9.2

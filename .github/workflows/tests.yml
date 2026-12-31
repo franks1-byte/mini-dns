@@ -1,0 +1,29 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dnspython to compare with
+        run: pip install dnspython
+      - run: python -m unittest discover -s tests -v
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Resolve real names, starting at the root servers
+        run: python -m unittest tests.test_minidns.RealInternet -v
+        env:
+          MINIDNS_LIVE: "1"
+      - run: python -m minidns lookup www.wikipedia.org --trace

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minidns"
+version = "1.0.0"
+description = "A DNS resolver, caching server and lookup tool written from scratch"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[project.scripts]
+minidns = "minidns.cli:main"
+
+[tool.setuptools]
+packages = ["minidns"]
+
+[tool.ruff]
+line-length = 115
